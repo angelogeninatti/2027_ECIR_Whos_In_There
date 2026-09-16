@@ -1,0 +1,68 @@
+# Configuration for the activation-extraction pipeline (src/main.py)
+
+# Datasets. src/setup_datasets.py downloads these and writes the sampled user
+# profiles under data/sampled_datasets/ (the exact samples used for the reported
+# experiments are included in this release).
+datasets:
+  movielens:
+    path: "data/movielens/ratings.csv"
+    enabled: true
+  amazon_clothing:
+    path: "data/amazon/Clothing_Shoes_and_Jewelry.jsonl"
+    enabled: false
+  goodreads:
+    path: "data/goodreads/goodreads_reviews_dedup.json"
+    enabled: false
+
+# LLM models to extract activations from. Each reported run enabled a subset of
+# the ten models and one dataset at a time, so this list is edited between runs;
+# the entry's "name" is the model identifier that ends up in the results files
+# and in the analysis CSVs. Commented-out entries are the other models the same
+# runs used.
+models:
+- name: "llama3.1-8b"
+  type: "local"
+  path: "meta-llama/Llama-3.1-8B-Instruct"
+- name: "ministral-14b"
+  type: "local"
+  path: "mistralai/Ministral-3-14B-Instruct-2512"
+- name: "qwen3-4b"
+  type: "local"
+  path: "Qwen/Qwen3-4B-Instruct-2507"
+#- name: "qwen3-8b"
+#  type: "local"
+#  path: "Qwen/Qwen3-8B"
+#- name: "qwen3-14b"
+#  type: "local"
+#  path: "Qwen/Qwen3-14B"
+#- name: "ministral-8b"
+#  type: "local"
+#  path: "mistralai/Ministral-8B-Instruct-2410"
+
+
+# Experiment parameters
+experiment:
+  max_items_per_user: 10  # Maximum items in test set per user
+  user_model_size: 50   # Number of items in user profile (training)
+  num_users: 1000         # Number of users to process
+
+# LLM Generation parameters
+generation:
+  temperature: 0        # Sampling temperature (0.0 = deterministic, 1.0 = very random)
+  max_new_tokens: 200     # Maximum tokens to generate (allows for verbose models)
+  max_retries: 3          # Maximum retries for malformed JSON responses
+  retry_temperature: 0  # Lower temperature for retries (more conservative)
+  batch_size: 1           # Number of prompts to process in parallel (higher = faster but more memory; reduce if OOM)
+
+# Activation extraction
+activations:
+  extract_layers: "all"   # "all" or list of layer indices
+  save_activations: true  # Save raw activations to disk
+
+# Output
+output:
+  results_dir: "activations" # Overridden by RESULTS_DIR if present; per-experiment
+                              # extraction output, distinct from the results/ folder
+                              # in this release (which holds the analysis CSVs)
+  save_plots: true
+  verbose: true

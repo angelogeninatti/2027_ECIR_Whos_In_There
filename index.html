@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Appendix — Who's In There?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  img{max-width:100%;}
+  :root{
+    --bg:#faf7f2;
+    --surface:#ffffff;
+    --ink:#211d17;
+    --ink-dim:#5b5548;
+    --ink-faint:#8a8272;
+    --accent:#3f5f8a;
+    --accent-soft:#eaeff6;
+    --border:#e3ddd0;
+    --code-bg:#f2efe6;
+    --code-border:#e2dac8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#16140f;
+      --surface:#1d1a14;
+      --ink:#ece6d9;
+      --ink-dim:#b3a993;
+      --ink-faint:#8a8168;
+      --accent:#8fadd9;
+      --accent-soft:#232c3a;
+      --border:#3a3428;
+      --code-bg:#221f18;
+      --code-border:#3a3428;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#16140f;
+    --surface:#1d1a14;
+    --ink:#ece6d9;
+    --ink-dim:#b3a993;
+    --ink-faint:#8a8168;
+    --accent:#8fadd9;
+    --accent-soft:#232c3a;
+    --border:#3a3428;
+    --code-bg:#221f18;
+    --code-border:#3a3428;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size:17px;
+    line-height:1.65;
+  }
+  .page{
+    max-width:760px;
+    margin:0 auto;
+    padding:64px 24px 96px;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:"Source Serif 4", Georgia, serif;
+    font-weight:600;
+    font-size:clamp(26px,4vw,34px);
+    line-height:1.22;
+    letter-spacing:-.01em;
+    margin:0 0 18px;
+    text-wrap:balance;
+    max-width:22ch;
+  }
+  .notice{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink-dim);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent);
+    border-radius:4px;
+    padding:16px 18px;
+    margin:0 0 44px;
+  }
+  .notice strong{color:var(--ink);}
+
+  nav.toc{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:14.5px;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    padding:18px 0;
+    margin:0 0 56px;
+  }
+  nav.toc .toc-label{
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    margin-bottom:10px;
+  }
+  nav.toc ol{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  nav.toc a{
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+  }
+  nav.toc a:hover{border-bottom-color:var(--accent);}
+  nav.toc .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:.55em;}
+
+  section{margin:0 0 60px;}
+  section:last-of-type{margin-bottom:24px;}
+
+  h2{
+    font-family:"Source Serif 4", Georgia, serif;
+    font-weight:600;
+    font-size:23px;
+    letter-spacing:-.005em;
+    margin:0 0 6px;
+    display:flex;
+    align-items:baseline;
+    gap:.5em;
+  }
+  h2 .section-num{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:16px;
+    color:var(--accent);
+    font-weight:500;
+  }
+  .section-intro{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:14px;
+    color:var(--ink-faint);
+    margin:0 0 24px;
+    letter-spacing:.01em;
+  }
+
+  p{margin:0 0 16px;}
+  p:last-child{margin-bottom:0;}
+
+  .params{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:14.5px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:0 0 22px;
+  }
+  .params .chip{
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-radius:5px;
+    padding:5px 11px;
+    font-variant-numeric:tabular-nums;
+  }
+  .params .chip b{font-weight:600;}
+
+  pre{
+    font-family:"IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+    font-size:13.3px;
+    line-height:1.65;
+    background:var(--code-bg);
+    border:1px solid var(--code-border);
+    border-radius:6px;
+    padding:20px 22px;
+    overflow-x:auto;
+    margin:0 0 20px;
+    color:var(--ink);
+    white-space:pre;
+  }
+  pre .c{color:var(--ink-faint); font-style:italic;}
+  pre .kw{color:var(--accent); font-weight:500;}
+
+  .figcap{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:13px;
+    color:var(--ink-faint);
+    margin:-10px 0 24px;
+  }
+
+  .divider{
+    border:none;
+    border-top:1px solid var(--border);
+    margin:56px 0;
+  }
+  footer{
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:12.5px;
+    color:var(--ink-faint);
+  }
+
+  table.data{
+    width:100%;
+    border-collapse:collapse;
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:13.5px;
+    font-variant-numeric:tabular-nums;
+    margin:0 0 10px;
+  }
+  table.data th, table.data td{
+    padding:5px 8px;
+    text-align:right;
+    border-bottom:1px solid var(--border);
+  }
+  table.data th:first-child{text-align:left;}
+  table.data thead th{
+    color:var(--ink-dim);
+    font-weight:600;
+    border-bottom:1px solid var(--ink-faint);
+  }
+  table.data thead tr.group th{border-bottom:none; color:var(--accent);}
+  table.data tbody th{font-weight:400;}
+  table.data tr.avg th, table.data tr.avg td{font-weight:600; border-top:1px solid var(--ink-faint);}
+  .note{
+    border-left:3px solid var(--accent);
+    background:var(--accent-soft);
+    padding:14px 18px;
+    border-radius:0 6px 6px 0;
+    margin:0 0 20px;
+  }
+  .note p:last-child{margin-bottom:0;}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <p class="eyebrow">Online Appendix</p>
+  <h1>Who's In There? Probing User Representations Inside LLM-Based Recommender Systems</h1>
+
+  <nav class="toc">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><span class="num">A.1</span><a href="#sampling">Dataset Sampling Procedure</a></li>
+      <li><span class="num">A.2</span><a href="#prompt">Prompt Template</a></li>
+      <li><span class="num">A.3</span><a href="#effectsize">Effect Size: &Delta; and the Significance Test</a></li>
+      <li><span class="num">A.4</span><a href="#controls">Set-Size Matching and Per-Layer Centering</a></li>
+      <li><span class="num">A.5</span><a href="#permutation">Permutation Null over User Identity</a></li>
+      <li><span class="num">A.6</span><a href="#accuracy">Rating-Prediction Accuracy</a></li>
+    </ol>
+  </nav>
+
+  <section id="sampling">
+    <h2><span class="section-num">A.1</span> Dataset Sampling Procedure</h2>
+
+    <div class="params">
+      <span class="chip"><b>k = 50</b>&nbsp;profile ratings</span>
+      <span class="chip"><b>m = 10</b>&nbsp;test ratings</span>
+      <span class="chip"><b>N = 1000</b>&nbsp;users</span>
+      <span class="chip"><b>&asymp;10,000</b>&nbsp;test predictions / domain</span>
+    </div>
+
+    <p>For each of the three domains (MovieLens-32M, Goodreads, Amazon Reviews 2023 &ndash; Clothing, Shoes &amp; Jewelry), users are restricted to those with at least <code>k+m = 60</code> ratings, so that every sampled user can supply a 50-item profile and 10 held-out test items. Requiring the full 50-item profile from every sampled user means that what a model does with a user cannot be put down to having been shown too little of that user.</p>
+
+    <pre><span class="c">Input:</span>  dataset D with ratings (u, i, r)
+<span class="c">Output:</span> user&ndash;item test pairs, with prompts and true ratings
+<span class="c">Params:</span> k = 50 (profile size), m = 10 (test size), N = 1000 (users)
+
+U_valid  &larr; { u &isin; D : |ratings(u)| &ge; k + m }
+U_sample &larr; random sample of min(N, |U_valid|) users from U_valid
+
+<span class="kw">for</span> each user u &isin; U_sample:
+    I_u &larr; all items rated by u, shuffled
+    H_u &larr; first k items of I_u          <span class="c">// profile</span>
+    T_u &larr; next m items of I_u            <span class="c">// held out</span>
+    <span class="kw">for</span> each item i_t &isin; T_u:
+        build prompt p(H_u, i_t)             <span class="c">// Sect. A.2</span>
+        store (u, i_t, r_t, H_u, p)          <span class="c">// r_t = true rating</span>
+
+<span class="kw">return</span> all stored tuples</pre>
+    <p class="figcap">Sampling and profile/test-split procedure used identically across all ten models and three domains, with a fixed per-corpus random seed.</p>
+
+    <p>This yields approximately 10,000 test predictions per domain (1,000 users &times; 10 items), and roughly 30,000 across the three domains combined, before activation extraction.</p>
+  </section>
+
+  <section id="prompt">
+    <h2><span class="section-num">A.2</span> Prompt Template</h2>
+    <p class="section-intro">Structured, JSON-output prompt used to query every model.</p>
+
+    <pre>Given the following [movies/books/products] in the user model,
+rate the following [item]: [ITEM_NAME]
+
+User's rated [items]:
+- Item 1: Rating 1
+- Item 2: Rating 2
+...
+- Item 50: Rating 50
+
+Rating scale: [MIN] to [MAX]
+
+Reply with JSON: {"predicted_rating": &lt;number&gt;, "explanation": "&lt;text&gt;"}</pre>
+
+    <p>For models exposing a chat template, the prompt is wrapped in that template behind a system message requesting JSON-only output and explicitly suppressing thinking/reasoning blocks (relevant for the DeepSeek-R1-distilled models). All models are queried at temperature&nbsp;0 for deterministic generation, and loaded in bfloat16 precision with automatic device mapping.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="effectsize">
+    <h2><span class="section-num">A.3</span> Effect Size: &Delta; and the Significance Test</h2>
+    <p class="section-intro">How the two quantities reported in Table 1 relate to one another, and what each of them measures.</p>
+
+    <p>&Delta; = C<sub>u</sub> &minus; C<sub>i</sub> is a difference of means, averaged over layers, while the Mann-Whitney test is applied per layer and compares the two samples by rank: it asks whether a randomly drawn same-user pair tends to be more similar than a randomly drawn same-item pair. Because pairwise-similarity distributions are strongly skewed, a layer can place most same-user pairs above most same-item pairs, and so be significant, while a small number of very similar same-item pairs keeps its mean difference negative. The two quantities therefore need not agree cell by cell.</p>
+
+    <p>The table reports, next to &Delta;, the difference of <em>medians</em> and the common-language effect size CLES&nbsp;=&nbsp;U/(n<sub>u</sub>&middot;n<sub>i</sub>), the probability the test is actually about. CLES is above .5 in 22 of the 30 configurations while &Delta; is negative in 19 of them, and the mean CLES is 0.542. The sign of &Delta; is set by the upper tail of the item-consistency distribution rather than by the bulk of the two distributions the test compares.</p>
+
+    <table class="data">
+      <thead>
+        <tr class="group"><th></th><th colspan="4">MovieLens</th><th colspan="4">Goodreads</th><th colspan="4">Clothing</th></tr>
+        <tr><th>Model</th>
+          <th>&Delta;</th><th>med</th><th>CLES</th><th>Sig.</th>
+          <th>&Delta;</th><th>med</th><th>CLES</th><th>Sig.</th>
+          <th>&Delta;</th><th>med</th><th>CLES</th><th>Sig.</th></tr>
+      </thead>
+      <tbody>
+      <tr><th>DeepSeek-1.5B</th><td>-5</td><td>10</td><td>0.543</td><td>100</td><td>2</td><td>17</td><td>0.572</td><td>100</td><td>17</td><td>23</td><td>0.577</td><td>100</td></tr>
+      <tr><th>Llama-3.2-3B</th><td>49</td><td>93</td><td>0.587</td><td>100</td><td>110</td><td>202</td><td>0.691</td><td>100</td><td>73</td><td>183</td><td>0.623</td><td>100</td></tr>
+      <tr><th>Ministral-3B</th><td>-56</td><td>-3</td><td>0.487</td><td>0</td><td>-39</td><td>-2</td><td>0.498</td><td>0</td><td>-37</td><td>-15</td><td>0.457</td><td>0</td></tr>
+      <tr><th>Qwen3-4B</th><td>-50</td><td>-1</td><td>0.522</td><td>47</td><td>-2</td><td>8</td><td>0.592</td><td>100</td><td>-84</td><td>-4</td><td>0.489</td><td>14</td></tr>
+      <tr><th>DeepSeek-7B</th><td>-18</td><td>14</td><td>0.552</td><td>100</td><td>-21</td><td>12</td><td>0.556</td><td>100</td><td>-30</td><td>6</td><td>0.538</td><td>29</td></tr>
+      <tr><th>Llama-3.1-8B</th><td>18</td><td>73</td><td>0.558</td><td>100</td><td>10</td><td>35</td><td>0.569</td><td>100</td><td>-62</td><td>-14</td><td>0.485</td><td>3</td></tr>
+      <tr><th>Ministral-8B</th><td>-3</td><td>-3</td><td>0.431</td><td>0</td><td>-17</td><td>13</td><td>0.567</td><td>100</td><td>0</td><td>2</td><td>0.550</td><td>81</td></tr>
+      <tr><th>Qwen3-8B</th><td>-1</td><td>-1</td><td>0.480</td><td>6</td><td>-0</td><td>22</td><td>0.593</td><td>100</td><td>0</td><td>1</td><td>0.546</td><td>44</td></tr>
+      <tr><th>Ministral-14B</th><td>-28</td><td>-3</td><td>0.492</td><td>25</td><td>-8</td><td>4</td><td>0.503</td><td>5</td><td>-10</td><td>9</td><td>0.500</td><td>2</td></tr>
+      <tr><th>Qwen3-14B</th><td>44</td><td>1</td><td>0.581</td><td>100</td><td>-0</td><td>1</td><td>0.556</td><td>90</td><td>0</td><td>1</td><td>0.553</td><td>50</td></tr>
+      <tr class='avg'><th>Average</th><td>-5</td><td>18</td><td>0.523</td><td>58</td><td>3</td><td>31</td><td>0.570</td><td>80</td><td>-13</td><td>19</td><td>0.532</td><td>42</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">&Delta; and the difference of medians in units of 10<sup>&minus;3</sup>; Sig. is the percentage of layers significant at p &lt; 0.01 after Bonferroni-Holm. Source: <code>results/robustness_per_layer.csv</code>.</p>
+
+    <p>How strongly a model separates users is only weakly related to how well its preference vector is read by the RQ2 probe. Across the 30 configurations, Spearman's &rho; between probe R&sup2; and the RQ1 measures is +.24 for &Delta;, +.19 for CLES and +.31 for the percentage of significant layers. Llama-3.2-3B has by far the largest &Delta; and one of the lowest R&sup2;; Qwen3-14B has a modest &Delta; and the highest R&sup2;. Separating users in activation space and reading a user's rating behaviour out of that space are therefore two different things a model can be good at independently, which is why the paper reports both.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="controls">
+    <h2><span class="section-num">A.4</span> Set-Size Matching and Per-Layer Centering</h2>
+    <p class="section-intro">Two properties of the measurement that the comparison does not control for on its own.</p>
+
+    <p><b>Set size.</b> A user contributes up to 10 activations, one per held-out item, while an item contributes one activation per sampled user who rated it. Mean pairwise cosine and its sampling distribution both depend on set size, so the <em>matched</em> variant caps every item set at 10 and pairs each capped item set with a user set of exactly the same size, giving the two sides identical size distributions.</p>
+
+    <p><b>Anisotropy.</b> Hidden states occupy a narrow cone whose shared direction varies with depth, which inflates raw cosine by a depth-dependent amount and is therefore directly implicated in the claim that the signal sits in early layers. The <em>centered</em> variant subtracts the layer's mean activation, computed over all users and items of that configuration, before computing cosine.</p>
+
+    <table class="data">
+      <thead>
+        <tr><th>Variant</th><th>&Delta;</th><th>CLES</th><th>Sig.</th><th>&Delta; &gt; 0</th></tr>
+      </thead>
+      <tbody>
+      <tr><th>raw, all pairs</th><td>-5</td><td>0.542</td><td>60</td><td>11/30</td></tr>
+      <tr><th>raw, matched sets</th><td>-2</td><td>0.534</td><td>56</td><td>7/30</td></tr>
+      <tr><th>centered, all pairs</th><td>77</td><td>0.555</td><td>63</td><td>20/30</td></tr>
+      <tr><th>centered, matched sets</th><td>76</td><td>0.550</td><td>58</td><td>21/30</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">Means over the 30 configurations. &Delta; in units of 10<sup>&minus;3</sup>; "&Delta; &gt; 0" counts configurations with a positive &Delta;. Source: <code>results/robustness_per_layer.csv</code>.</p>
+
+    <p>The signal survives both controls. Size matching leaves it essentially unchanged, and centering raises mean &Delta; from &minus;5&times;10<sup>&minus;3</sup> to +76&times;10<sup>&minus;3</sup>, making it positive in 21 of 30 configurations: raw cosine was understating the user signal, not inflating it.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="permutation">
+    <h2><span class="section-num">A.5</span> Permutation Null over User Identity</h2>
+    <p class="section-intro">A reference distribution that carries the same dependence structure as the data.</p>
+
+    <p>Each permutation reassigns the configuration's activations to pseudo-users whose set sizes are exactly the real ones and recomputes &Delta;; item consistency is untouched, since only the user labels are shuffled, and pairs falling on the same item are dropped, because a real user's activations are always for distinct items. 1,000 permutations are run per layer on a 200-user subsample (the null precomputes the similarities of all entry pairs, which is quadratic in the number of activations).</p>
+
+    <table class="data">
+      <thead>
+        <tr><th>Activations</th><th>majority of layers outside the null</th><th>at least one layer</th><th>mean z</th></tr>
+      </thead>
+      <tbody>
+      <tr><th>raw</th><td>16/30</td><td>24/30</td><td>+19.4</td></tr>
+      <tr><th>centered</th><td>29/30</td><td>30/30</td><td>+37.9</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">Source: <code>results/robustness_permutation_null.csv</code>.</p>
+
+    <p>The permutation null agrees with the Mann-Whitney result about which configurations carry no signal, while being more conservative about the rest.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="accuracy">
+    <h2><span class="section-num">A.6</span> Rating-Prediction Accuracy</h2>
+    <p class="section-intro">How well the models do the task whose activations are analysed.</p>
+
+    <table class="data">
+      <thead><tr><th>Dataset</th><th>LLM</th><th>best constant</th><th>user profile mean</th></tr></thead>
+      <tbody>
+      <tr><th>MovieLens</th><td>0.990</td><td>1.034</td><td>0.929</td></tr>
+      <tr><th>Goodreads</th><td>1.243</td><td>1.258</td><td>1.099</td></tr>
+      <tr><th>Clothing</th><td>1.168</td><td>1.104</td><td>0.996</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">RMSE, averaged over the ten models. <em>best constant</em>: the mean held-out rating of the domain. <em>user profile mean</em>: each user's own mean over their 50 profile ratings. Source: <code>results/rating_accuracy.csv</code>.</p>
+
+    <p>The LLM beats the best constant predictor in 17 of the 30 configurations and the per-user profile mean in 4. The models are therefore competent but not strong at rating prediction, while their activations carry a user signal throughout (Sect.&nbsp;A.3&ndash;A.5). The two together are the case for the direction we argue for: the user information an LLM forms is worth more when it is extracted and handed to a recommender built to predict ratings than when it is left to drive the LLM's own output.</p>
+  </section>
+
+</div>
+</body>
+</html>
