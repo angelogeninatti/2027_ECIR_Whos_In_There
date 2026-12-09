@@ -235,6 +235,54 @@
     margin:0 0 20px;
   }
   .note p:last-child{margin-bottom:0;}
+
+  /* Layer-wise heatmaps (A.7) */
+  :root{
+    --seq-stops:#eef5fe,#9dc8f7,#338ced,#1757ac,#0e3d7e;
+    --chart-ink:#211d17; --chart-dim:#8a8272; --chart-rule:#211d17;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --seq-stops:#232019,#1b3d66,#2370cd,#519ced,#9dc8f7;
+      --chart-ink:#ece6d9; --chart-dim:#8a8168; --chart-rule:#ece6d9;
+    }
+  }
+  :root[data-theme="dark"]{
+    --seq-stops:#232019,#1b3d66,#2370cd,#519ced,#9dc8f7;
+    --chart-ink:#ece6d9; --chart-dim:#8a8168; --chart-rule:#ece6d9;
+  }
+  .chart{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:14px 12px 10px;
+    margin:0 0 20px;
+    overflow-x:auto;
+  }
+  .chart svg{display:block; width:100%; min-width:560px; height:auto;}
+  .chart svg text{font-family:"IBM Plex Sans", system-ui, sans-serif; fill:var(--chart-ink);}
+  .chart svg rect.cell:hover{stroke:var(--chart-ink); stroke-width:1.2;}
+  .legend{
+    display:flex; align-items:center; gap:8px;
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:12px; color:var(--ink-dim);
+    margin:6px 0 0 120px;
+  }
+  .legend .bar{width:140px; height:9px; border-radius:2px;}
+  .tip{
+    position:absolute; pointer-events:none; z-index:5;
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:12.5px; line-height:1.45;
+    background:var(--surface); color:var(--ink);
+    border:1px solid var(--border); border-radius:5px;
+    box-shadow:0 2px 10px rgba(0,0,0,.12);
+    padding:7px 10px; white-space:nowrap; display:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .tip b{font-weight:600;}
+  ul.plain{margin:0 0 16px; padding-left:1.2em;}
+  ul.plain li{margin:0 0 6px;}
 </style>
 </head>
 <body>
@@ -253,6 +301,10 @@
       <li><span class="num">A.4</span><a href="#controls">Set-Size Matching and Per-Layer Centering</a></li>
       <li><span class="num">A.5</span><a href="#permutation">Permutation Null over User Identity</a></li>
       <li><span class="num">A.6</span><a href="#accuracy">Rating-Prediction Accuracy</a></li>
+      <li><span class="num">A.7</span><a href="#layers">Layer-Wise Profiles</a></li>
+      <li><span class="num">A.8</span><a href="#shared">Shared Input in the Consistency Comparison</a></li>
+      <li><span class="num">A.9</span><a href="#nitems">The Number-of-Test-Items Control</a></li>
+      <li><span class="num">A.10</span><a href="#technical">Technical Details of the Probe</a></li>
     </ol>
   </nav>
 
@@ -413,6 +465,194 @@ Reply with JSON: {"predicted_rating": &lt;number&gt;, "explanation": "&lt;text&g
     <p>The LLM beats the best constant predictor in 17 of the 30 configurations and the per-user profile mean in 4. The models are therefore competent but not strong at rating prediction, while their activations carry a user signal throughout (Sect.&nbsp;A.3&ndash;A.5). The two together are the case for the direction we argue for: the user information an LLM forms is worth more when it is extracted and handed to a recommender built to predict ratings than when it is left to drive the LLM's own output.</p>
   </section>
 
+  <hr class="divider">
+
+  <section id="layers">
+    <h2><span class="section-num">A.7</span> Layer-Wise Profiles</h2>
+    <p class="section-intro">Where a user's activations are most consistent, and whether a comparison between users agrees.</p>
+
+    <p>The chart is the interactive version of Fig.&nbsp;1: one row per experiment, one cell per layer at relative depth &ell;/L, coloured by user consistency S<sup>(&ell;)</sup> rescaled within the row. Hover over a cell for its value and rank.</p>
+
+    <div class="chart" id="chart-s"></div>
+    <p class="figcap">Rows within each model: MovieLens, Goodreads, Clothing. Dashed lines: block boundaries. &dagger;: no significant layer in Table&nbsp;1. Source: <code>results/layer_position.csv</code>; paper figure: <code>plot_layer_profiles.py</code>.</p>
+
+    <p>S<sup>(&ell;)</sup> does not compare users with each other. The table also ranks layers by two per-layer measures that do (Sect.&nbsp;A.3): CLES, the probability that a same-user pair is more similar than a same-item pair, and &Delta;<sup>(&ell;)</sup>, the difference of means.</p>
+
+    <table class="data">
+      <thead><tr><th>Ten layers ranked by</th><th>early</th><th>middle</th><th>late</th><th>tie</th></tr></thead>
+      <tbody>
+      <tr><th>S<sup>(&ell;)</sup>, all 30 experiments</th><td>17</td><td>0</td><td>10</td><td>3</td></tr>
+      <tr><th>S<sup>(&ell;)</sup>, 26 experiments with a user signal</th><td>17</td><td>0</td><td>6</td><td>3</td></tr>
+      <tr><th>CLES</th><td>21</td><td>0</td><td>9</td><td>0</td></tr>
+      <tr><th>&Delta;<sup>(&ell;)</sup></th><td>5</td><td>9</td><td>16</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">Number of experiments in which each block holds the majority of the ten top-ranked layers. Sources: <code>results/layer_position.csv</code>, <code>results/robustness_per_layer.csv</code> (raw activations).</p>
+
+    <p>CLES agrees with S<sup>(&ell;)</sup>; &Delta;<sup>(&ell;)</sup> does not, for the reason given in Sect.&nbsp;A.3: in early layers most same-user pairs are more similar than same-item pairs (mean CLES 0.551, the highest of the three blocks), but a few very similar same-item pairs pull the mean down (mean &Delta; &minus;9.2&times;10<sup>&minus;3</sup>, the lowest). The localization in Fig.&nbsp;1 is thus a property of user consistency, supported by the rank-based comparison between users.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="shared">
+    <h2><span class="section-num">A.8</span> Shared Input in the Consistency Comparison</h2>
+    <p class="section-intro">Same-user prompts share the whole 50-item profile; same-item prompts share only the target item.</p>
+
+    <p>This asymmetry is intended: the comparison asks whether the activation at the prediction step is dominated by the user's profile or by the item being rated. A positive result shows that the activations depend on the supplied profile, not that the model represents the user beyond it.</p>
+
+    <p>Shared input alone does not produce the signal. If it did, same-user pairs would be more similar in every experiment and layer. Instead, 4 experiments have no significant layer, &Delta; is negative in 19 and CLES is at most 0.5 in 8 (Sect.&nbsp;A.3), and on identical prompts Llama-3.2-3B shows the signal at every layer while Ministral-3B shows it at none.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="nitems">
+    <h2><span class="section-num">A.9</span> The Number-of-Test-Items Control</h2>
+    <p class="section-intro">Why the control target of the RQ2 probe is a conservative baseline.</p>
+
+    <p>A user's number of test items n<sub>u</sub> is 10 minus their unparseable answers. Its value never appears in the prompt, but it is linked to the preference vector: it is the number of activations averaged into it, and it depends on how often the model fails on that user's prompts, which also shape the remaining activations. Accordingly, its R&sup2; grows with the share of discarded answers (Spearman &rho;&nbsp;=&nbsp;+0.51).</p>
+
+    <table class="data">
+      <thead>
+        <tr class="group"><th></th><th colspan="3">MovieLens</th><th colspan="3">Goodreads</th><th colspan="3">Clothing</th></tr>
+        <tr><th>Model</th>
+          <th>disc.</th><th>R&sup2;<sub>avg</sub></th><th>R&sup2;<sub>n</sub></th>
+          <th>disc.</th><th>R&sup2;<sub>avg</sub></th><th>R&sup2;<sub>n</sub></th>
+          <th>disc.</th><th>R&sup2;<sub>avg</sub></th><th>R&sup2;<sub>n</sub></th></tr>
+      </thead>
+      <tbody>
+      <tr><th>DeepSeek-1.5B</th><td>3.1</td><td>0.261</td><td>0.021</td><td>4.4</td><td>0.275</td><td>&minus;0.033</td><td>23.8</td><td>0.183</td><td>0.200</td></tr>
+      <tr><th>Llama-3.2-3B</th><td>0.9</td><td>0.073</td><td>0.000</td><td>3.1</td><td>0.114</td><td>0.051</td><td>11.0</td><td>0.089</td><td>0.000</td></tr>
+      <tr><th>Ministral-3B</th><td>0.9</td><td>0.026</td><td>0.135</td><td>4.5</td><td>0.022</td><td>0.044</td><td>27.5</td><td>0.003</td><td>0.006</td></tr>
+      <tr><th>Qwen3-4B</th><td>0.5</td><td>0.193</td><td>&minus;0.061</td><td>2.5</td><td>0.175</td><td>0.016</td><td>12.8</td><td>0.105</td><td>0.060</td></tr>
+      <tr><th>DeepSeek-7B</th><td>0.8</td><td>0.360</td><td>0.196</td><td>2.3</td><td>0.439</td><td>0.148</td><td>10.0</td><td>0.348</td><td>0.096</td></tr>
+      <tr><th>Llama-3.1-8B</th><td>0.2</td><td>0.112</td><td>&minus;0.002</td><td>2.3</td><td>0.037</td><td>0.040</td><td>11.0</td><td>0.025</td><td>0.019</td></tr>
+      <tr><th>Ministral-8B</th><td>0.0</td><td>0.130</td><td>&ndash;</td><td>3.9</td><td>0.049</td><td>&minus;0.003</td><td>6.6</td><td>0.227</td><td>0.517</td></tr>
+      <tr><th>Qwen3-8B</th><td>0.1</td><td>0.436</td><td>&minus;0.033</td><td>1.4</td><td>0.202</td><td>&minus;0.012</td><td>0.2</td><td>0.416</td><td>&minus;0.018</td></tr>
+      <tr><th>Ministral-14B</th><td>0.5</td><td>0.188</td><td>&minus;0.065</td><td>1.9</td><td>0.115</td><td>&minus;0.005</td><td>17.9</td><td>0.112</td><td>0.040</td></tr>
+      <tr><th>Qwen3-14B</th><td>0.7</td><td>0.457</td><td>&minus;0.040</td><td>1.4</td><td>0.473</td><td>0.118</td><td>0.2</td><td>0.437</td><td>&minus;0.031</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">disc.: percentage of test predictions discarded as unparseable. R&sup2;<sub>avg</sub>: probe on the average rating (Table&nbsp;1). R&sup2;<sub>n</sub>: probe on n<sub>u</sub>; &ndash; where n<sub>u</sub> is constant. Sources: <code>results/preference_vector_decoding.csv</code>, <code>results/rating_accuracy.csv</code>.</p>
+
+    <p>R&sup2;<sub>avg</sub> exceeds R&sup2;<sub>n</sub> in 24 of 30 experiments; the exceptions are Ministral-3B, which has no user signal, Llama-3.1-8B on Goodreads, and DeepSeek-1.5B and Ministral-8B on Clothing. The two are not positively related across experiments (&rho;&nbsp;=&nbsp;&minus;0.13), and on MovieLens, where n<sub>u</sub> is nearly constant, R&sup2;<sub>avg</sub> is positive for all ten models.</p>
+  </section>
+
+  <hr class="divider">
+
+  <section id="technical">
+    <h2><span class="section-num">A.10</span> Technical Details of the Probe</h2>
+    <p class="section-intro">Layer, regression and evaluation of the RQ2 probe (<code>src/user_model_analysis.py</code>).</p>
+
+    <div class="params">
+      <span class="chip"><b>layer &lfloor;0.2(L&minus;1)&rfloor;</b></span>
+      <span class="chip"><b>Ridge, &alpha; = 10</b>&nbsp;fixed</span>
+      <span class="chip"><b>raw</b>&nbsp;activations</span>
+      <span class="chip"><b>5-fold CV</b>&nbsp;seed 42</span>
+    </div>
+
+    <p>The layer follows one rule for all 30 experiments and always falls in the early block. Neither the layer nor the penalty was tuned: no choice used probe R&sup2; or the held-out ratings. The probe covers all users with at least two test items; R&sup2; is computed once on the pooled out-of-fold predictions, with the same folds for all targets.</p>
+
+    <table class="data">
+      <thead>
+        <tr class="group"><th></th><th colspan="2"></th><th colspan="3">rank by S<sup>(&ell;)</sup></th></tr>
+        <tr><th>Model</th><th>L</th><th>layer</th><th>ML</th><th>GR</th><th>CL</th></tr>
+      </thead>
+      <tbody>
+      <tr><th>DeepSeek-1.5B</th><td>28</td><td>5</td><td>6</td><td>5</td><td>4</td></tr>
+      <tr><th>Llama-3.2-3B</th><td>28</td><td>5</td><td>8</td><td>16</td><td>7</td></tr>
+      <tr><th>Ministral-3B</th><td>26</td><td>5</td><td>15</td><td>15</td><td>16</td></tr>
+      <tr><th>Qwen3-4B</th><td>36</td><td>7</td><td>3</td><td>2</td><td>2</td></tr>
+      <tr><th>DeepSeek-7B</th><td>28</td><td>5</td><td>2</td><td>2</td><td>3</td></tr>
+      <tr><th>Llama-3.1-8B</th><td>32</td><td>6</td><td>26</td><td>22</td><td>17</td></tr>
+      <tr><th>Ministral-8B</th><td>36</td><td>7</td><td>28</td><td>29</td><td>29</td></tr>
+      <tr><th>Qwen3-8B</th><td>36</td><td>7</td><td>12</td><td>4</td><td>15</td></tr>
+      <tr><th>Ministral-14B</th><td>40</td><td>7</td><td>16</td><td>18</td><td>11</td></tr>
+      <tr><th>Qwen3-14B</th><td>40</td><td>7</td><td>10</td><td>9</td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p class="figcap">Rank 1: the most consistent layer of the network. Source: <code>results/preference_vector_decoding.csv</code>, <code>results/layer_position.csv</code>.</p>
+  </section>
+
 </div>
+
+<script>
+/* Data for A.7: the S profile of each experiment, from results/layer_position.csv. */
+const LAYER_DATA = [{"m":"DeepSeek-1.5B","d":"MovieLens","sig":100.0,"S":[0.84478,0.83068,0.82703,0.82274,0.82346,0.84406,0.84664,0.84035,0.83978,0.83524,0.83754,0.83339,0.835,0.83371,0.82884,0.82598,0.82283,0.82872,0.8213,0.81281,0.81006,0.82666,0.81678,0.82716,0.85902,0.85449,0.88709,0.81323]},{"m":"DeepSeek-1.5B","d":"Goodreads","sig":100.0,"S":[0.84807,0.83733,0.83393,0.83011,0.83068,0.8505,0.85292,0.84738,0.84744,0.84343,0.8465,0.84129,0.84216,0.84182,0.83766,0.83687,0.83386,0.83991,0.83211,0.82386,0.82062,0.83507,0.82678,0.83642,0.86737,0.86207,0.89384,0.82622]},{"m":"DeepSeek-1.5B","d":"Clothing","sig":100.0,"S":[0.90904,0.89948,0.89816,0.89359,0.89403,0.90397,0.90621,0.90284,0.90204,0.89651,0.89681,0.8924,0.89269,0.89138,0.88656,0.88349,0.88076,0.8841,0.87746,0.87148,0.86808,0.87988,0.87308,0.88362,0.90308,0.90141,0.92169,0.85775]},{"m":"Llama-3.2-3B","d":"MovieLens","sig":100.0,"S":[0.80642,0.78084,0.81095,0.77984,0.74371,0.72971,0.7018,0.66873,0.66159,0.65889,0.64682,0.63705,0.65365,0.66641,0.68227,0.705,0.70483,0.70453,0.71134,0.71575,0.725,0.71358,0.71296,0.70982,0.71998,0.71984,0.75861,0.73152]},{"m":"Llama-3.2-3B","d":"Goodreads","sig":100.0,"S":[0.83362,0.81339,0.83742,0.81714,0.79365,0.78622,0.76619,0.747,0.74121,0.73872,0.73261,0.72575,0.73845,0.74927,0.76362,0.78143,0.78249,0.78138,0.78688,0.79029,0.79739,0.79044,0.79002,0.78954,0.79724,0.79696,0.82085,0.79674]},{"m":"Llama-3.2-3B","d":"Clothing","sig":100.0,"S":[0.81844,0.79806,0.82882,0.80807,0.78648,0.78164,0.76217,0.74167,0.73527,0.72913,0.72147,0.71134,0.72243,0.73177,0.74745,0.76207,0.76091,0.75917,0.76257,0.76627,0.76987,0.76101,0.76065,0.75944,0.76722,0.76712,0.79668,0.77106]},{"m":"Ministral-3B","d":"MovieLens","sig":0.0,"S":[0.8879,0.86586,0.8184,0.81371,0.80554,0.79535,0.78564,0.78532,0.78367,0.7767,0.75169,0.75673,0.7416,0.74296,0.7546,0.76681,0.78378,0.80849,0.82113,0.82361,0.83081,0.83293,0.82613,0.83478,0.85668,0.89358]},{"m":"Ministral-3B","d":"Goodreads","sig":0.0,"S":[0.89141,0.86861,0.82054,0.8154,0.80722,0.79651,0.78612,0.78499,0.78297,0.77339,0.7464,0.75054,0.73577,0.73557,0.74848,0.76135,0.7782,0.80352,0.81708,0.82008,0.82833,0.83074,0.82527,0.83407,0.856,0.89246]},{"m":"Ministral-3B","d":"Clothing","sig":0.0,"S":[0.88424,0.85619,0.80486,0.79859,0.78665,0.77082,0.75885,0.75881,0.76011,0.75329,0.72734,0.73333,0.7238,0.72892,0.7428,0.75313,0.77166,0.79796,0.80988,0.81034,0.81987,0.82244,0.81427,0.82253,0.84516,0.88386]},{"m":"Qwen3-4B","d":"MovieLens","sig":47.22222222222222,"S":[0.82741,0.8454,0.84997,0.85316,0.87521,0.8905,0.88887,0.88969,0.89251,0.88511,0.88252,0.87696,0.86546,0.86025,0.86205,0.84676,0.84268,0.84884,0.83732,0.82859,0.81886,0.81434,0.80761,0.80181,0.79302,0.79753,0.8009,0.80515,0.80774,0.81881,0.83346,0.84198,0.8343,0.85207,0.88127,0.74581]},{"m":"Qwen3-4B","d":"Goodreads","sig":100.0,"S":[0.821,0.83923,0.84374,0.84722,0.87056,0.88726,0.88598,0.88781,0.89057,0.88377,0.88136,0.87555,0.86398,0.85867,0.86097,0.84541,0.84168,0.84834,0.83882,0.83141,0.82345,0.81998,0.81043,0.80484,0.79624,0.79869,0.8018,0.80495,0.80696,0.81911,0.83448,0.84333,0.83596,0.85323,0.88129,0.73927]},{"m":"Qwen3-4B","d":"Clothing","sig":13.88888888888889,"S":[0.82955,0.84595,0.85153,0.85249,0.87493,0.88981,0.88826,0.89013,0.89221,0.88367,0.88022,0.87502,0.86445,0.85749,0.85884,0.84399,0.8412,0.848,0.83438,0.82127,0.81241,0.80751,0.79709,0.79251,0.78358,0.78996,0.79348,0.79794,0.80106,0.81109,0.82655,0.83406,0.82856,0.84858,0.88045,0.73447]},{"m":"DeepSeek-7B","d":"MovieLens","sig":100.0,"S":[0.84789,0.8683,0.85206,0.85437,0.8516,0.86146,0.84401,0.82689,0.81995,0.83627,0.83642,0.82612,0.81422,0.81242,0.81246,0.81053,0.80478,0.81443,0.80632,0.81137,0.8153,0.7933,0.7905,0.80725,0.81392,0.83278,0.85816,0.81687]},{"m":"DeepSeek-7B","d":"Goodreads","sig":100.0,"S":[0.84281,0.86449,0.84766,0.84966,0.84665,0.85697,0.83921,0.82193,0.81517,0.83231,0.83322,0.82308,0.81104,0.80959,0.80969,0.80745,0.80117,0.81193,0.80422,0.81019,0.81471,0.79301,0.78861,0.80568,0.81274,0.83059,0.8563,0.80513]},{"m":"DeepSeek-7B","d":"Clothing","sig":28.571428571428573,"S":[0.84167,0.8644,0.84668,0.84842,0.84724,0.85867,0.8409,0.825,0.81927,0.83422,0.83553,0.82606,0.81575,0.81358,0.81599,0.81422,0.80795,0.81813,0.81193,0.8174,0.81991,0.79925,0.7929,0.80773,0.8131,0.83203,0.85918,0.81632]},{"m":"Llama-3.1-8B","d":"MovieLens","sig":100.0,"S":[0.86299,0.85202,0.86679,0.87826,0.87516,0.88593,0.88716,0.89948,0.90521,0.90767,0.90961,0.90489,0.90912,0.9216,0.92269,0.9334,0.94205,0.94708,0.95571,0.95347,0.95481,0.95118,0.95334,0.95239,0.95548,0.95867,0.96197,0.9633,0.96295,0.96527,0.96969,0.96968]},{"m":"Llama-3.1-8B","d":"Goodreads","sig":100.0,"S":[0.8495,0.81046,0.81537,0.8116,0.7746,0.7638,0.73549,0.70438,0.66224,0.64857,0.6522,0.65645,0.66013,0.67381,0.67881,0.69277,0.71723,0.73836,0.75139,0.74499,0.74827,0.74719,0.75484,0.76119,0.75707,0.75752,0.76452,0.77018,0.77606,0.76503,0.78137,0.75526]},{"m":"Llama-3.1-8B","d":"Clothing","sig":3.125,"S":[0.84821,0.81582,0.81614,0.80801,0.77792,0.76546,0.73959,0.70514,0.65225,0.62891,0.62367,0.61394,0.62226,0.63288,0.64178,0.66236,0.6933,0.71594,0.732,0.72675,0.73218,0.73414,0.74119,0.74918,0.74698,0.74886,0.76022,0.7698,0.7768,0.76605,0.78527,0.75867]},{"m":"Ministral-8B","d":"MovieLens","sig":0.0,"S":[0.9911,0.98634,0.96236,0.96943,0.97186,0.96569,0.96777,0.96864,0.96289,0.96025,0.96415,0.96302,0.96736,0.97,0.97535,0.9797,0.98415,0.98778,0.99074,0.99204,0.99251,0.9934,0.99437,0.99514,0.99495,0.99474,0.99475,0.99503,0.996,0.99615,0.99633,0.99651,0.99652,0.99658,0.99701,0.99587]},{"m":"Ministral-8B","d":"Goodreads","sig":100.0,"S":[0.86113,0.83127,0.81136,0.83262,0.82929,0.81998,0.81305,0.81421,0.79516,0.80353,0.80908,0.81355,0.81935,0.80925,0.81629,0.81783,0.83243,0.83421,0.849,0.85669,0.85425,0.84493,0.85829,0.86067,0.86127,0.84985,0.85734,0.85707,0.85311,0.85396,0.85778,0.85489,0.8451,0.842,0.85706,0.8482]},{"m":"Ministral-8B","d":"Clothing","sig":80.55555555555556,"S":[0.98995,0.98621,0.96846,0.97335,0.9737,0.96848,0.96751,0.96738,0.96122,0.95688,0.95802,0.95558,0.9586,0.95976,0.96476,0.97179,0.97774,0.98308,0.98667,0.98829,0.98921,0.99028,0.99147,0.99234,0.99238,0.99214,0.99206,0.99235,0.99382,0.99406,0.99422,0.99452,0.99458,0.9948,0.99562,0.99438]},{"m":"Qwen3-8B","d":"MovieLens","sig":5.555555555555555,"S":[0.97409,0.97353,0.97115,0.96517,0.97057,0.97395,0.96997,0.96276,0.96125,0.96178,0.95623,0.95895,0.95887,0.95781,0.95836,0.95042,0.95011,0.95366,0.95438,0.94964,0.95152,0.94632,0.95339,0.95367,0.9544,0.95592,0.96042,0.95963,0.95987,0.96265,0.96183,0.96637,0.97043,0.97252,0.97824,0.92689]},{"m":"Qwen3-8B","d":"Goodreads","sig":100.0,"S":[0.81858,0.84102,0.85062,0.85701,0.88133,0.9013,0.90703,0.90516,0.90804,0.89924,0.89689,0.89752,0.89838,0.88814,0.88769,0.8724,0.87159,0.87868,0.87004,0.8459,0.84262,0.82803,0.82215,0.79724,0.78963,0.77064,0.75836,0.76536,0.75861,0.77682,0.80249,0.82577,0.83031,0.86617,0.9159,0.75923]},{"m":"Qwen3-8B","d":"Clothing","sig":44.44444444444444,"S":[0.99456,0.99437,0.99435,0.99311,0.99474,0.99451,0.99495,0.99371,0.99385,0.99354,0.99118,0.99172,0.9913,0.99093,0.99096,0.98874,0.98752,0.98925,0.98893,0.9881,0.98843,0.98866,0.99006,0.99096,0.99166,0.99203,0.99294,0.9934,0.99343,0.99385,0.99451,0.99548,0.99643,0.99728,0.99839,0.99588]},{"m":"Ministral-14B","d":"MovieLens","sig":25.0,"S":[0.79251,0.83659,0.77249,0.75821,0.72474,0.72795,0.70348,0.69252,0.69835,0.66411,0.66643,0.65355,0.66336,0.65359,0.65028,0.64093,0.61922,0.61569,0.63306,0.64422,0.65234,0.66243,0.65544,0.6529,0.66303,0.68262,0.70378,0.66731,0.68145,0.67134,0.67371,0.66751,0.6685,0.66943,0.69291,0.69368,0.69739,0.72615,0.76269,0.81223]},{"m":"Ministral-14B","d":"Goodreads","sig":5.0,"S":[0.79156,0.8425,0.75011,0.73754,0.70408,0.70603,0.68026,0.67591,0.67931,0.65558,0.65895,0.65288,0.66822,0.66011,0.65972,0.65225,0.62633,0.62221,0.64138,0.65395,0.66102,0.66873,0.66314,0.65868,0.66741,0.68451,0.70453,0.66787,0.68067,0.67132,0.67224,0.66623,0.66654,0.66692,0.69044,0.69128,0.69396,0.72165,0.7596,0.81488]},{"m":"Ministral-14B","d":"Clothing","sig":2.5,"S":[0.80229,0.84977,0.78012,0.7639,0.73293,0.73922,0.71984,0.71849,0.72626,0.69718,0.6919,0.6634,0.66012,0.63279,0.61143,0.58876,0.55814,0.54846,0.5587,0.56388,0.57564,0.58844,0.58168,0.58971,0.60801,0.6374,0.67202,0.63976,0.65991,0.653,0.65903,0.64886,0.65248,0.65319,0.6752,0.67665,0.67901,0.7127,0.75811,0.80829]},{"m":"Qwen3-14B","d":"MovieLens","sig":100.0,"S":[0.98599,0.98868,0.98917,0.98902,0.99049,0.9896,0.98944,0.99067,0.99064,0.9912,0.99018,0.98887,0.98917,0.98787,0.98769,0.98593,0.9858,0.98529,0.98442,0.98392,0.98054,0.98292,0.9827,0.98437,0.98614,0.98815,0.98926,0.98779,0.98893,0.9898,0.98945,0.99082,0.99063,0.99089,0.99191,0.99269,0.994,0.99517,0.99664,0.99129]},{"m":"Qwen3-14B","d":"Goodreads","sig":90.0,"S":[0.99046,0.99197,0.99216,0.99182,0.99284,0.99207,0.99172,0.99253,0.99218,0.99273,0.99156,0.99061,0.99085,0.98946,0.98936,0.98788,0.98782,0.9874,0.98675,0.9863,0.98354,0.98503,0.98493,0.98601,0.9875,0.9892,0.99013,0.98928,0.99038,0.99141,0.99138,0.99242,0.99221,0.99231,0.99323,0.99408,0.99516,0.99613,0.99753,0.99403]},{"m":"Qwen3-14B","d":"Clothing","sig":50.0,"S":[0.99486,0.99535,0.99526,0.9948,0.99547,0.99472,0.99442,0.99496,0.99439,0.99477,0.99364,0.99287,0.99311,0.99175,0.99132,0.98983,0.99016,0.98948,0.98914,0.98891,0.98616,0.98689,0.98731,0.98835,0.98945,0.99087,0.99162,0.99111,0.99206,0.99312,0.99315,0.994,0.99377,0.99379,0.99442,0.99513,0.99601,0.99676,0.99794,0.99521]}];
+
+(function(){
+  const DS_SHORT = {MovieLens:"ML", Goodreads:"GR", Clothing:"CL"};
+  const ROW_H = 11, GAP = 6, LEFT = 104, RIGHT = 22, TOP = 18, W = 700;
+  const PLOT_W = W - LEFT - RIGHT;
+
+  function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hex2rgb(h){ h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); }
+  function mix(a, b, t){ const A = hex2rgb(a), B = hex2rgb(b);
+    return "rgb(" + A.map((v,i) => Math.round(v + (B[i]-v)*t)).join(",") + ")"; }
+  function ramp(stops, t){ t = Math.max(0, Math.min(1, t)); const k = (stops.length - 1) * t;
+    const i = Math.min(stops.length - 2, Math.floor(k)); return mix(stops[i], stops[i+1], k - i); }
+
+  function rowLayout(){
+    const rows = []; let y = TOP;
+    LAYER_DATA.forEach((e, i) => {
+      if (i > 0 && e.m !== LAYER_DATA[i-1].m) y += GAP;
+      rows.push(y); y += ROW_H;
+    });
+    return {rows, height: y + 36};
+  }
+
+  function render(container){
+    const {rows, height} = rowLayout();
+    const stops = css("--seq-stops").split(",").map(x => x.trim());
+    const ink = css("--chart-ink"), dim = css("--chart-dim");
+    let svg = `<svg viewBox="0 0 ${W} ${height}" role="img" aria-label="User consistency per layer for the 30 experiments">`;
+    ["early","middle","late"].forEach((b, i) =>
+      svg += `<text x="${LEFT + PLOT_W*(i+0.5)/3}" y="11" font-size="11" text-anchor="middle">${b}</text>`);
+    LAYER_DATA.forEach((e, r) => {
+      const y = rows[r], L = e.S.length, cw = PLOT_W / L;
+      const mn = Math.min(...e.S), mx = Math.max(...e.S);
+      const color = v => ramp(stops, (v - mn) / (mx - mn));
+      e.S.forEach((v, l) => {
+        svg += `<rect class="cell" x="${(LEFT + l*cw).toFixed(2)}" y="${y}" width="${(cw+0.3).toFixed(2)}" height="${ROW_H - 1}" fill="${color(v)}" data-r="${r}" data-l="${l}"/>`;
+      });
+      if (r % 3 === 1) svg += `<text x="${LEFT - 8}" y="${y + ROW_H/2 + 3.5}" font-size="11" text-anchor="end">${e.m}</text>`;
+      if (e.sig === 0) svg += `<text x="${LEFT + PLOT_W + 5}" y="${y + ROW_H/2 + 3.5}" font-size="11">†</text>`;
+    });
+    const yEnd = rows[rows.length-1] + ROW_H;
+    [1/3, 2/3].forEach(f => svg += `<line x1="${LEFT + PLOT_W*f}" x2="${LEFT + PLOT_W*f}" y1="${TOP - 3}" y2="${yEnd + 2}" stroke="${ink}" stroke-width="1" stroke-dasharray="3 2"/>`);
+    [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+      const x = LEFT + PLOT_W*f;
+      svg += `<line x1="${x}" x2="${x}" y1="${yEnd + 2}" y2="${yEnd + 6}" stroke="${dim}"/>`;
+      svg += `<text x="${x}" y="${yEnd + 17}" font-size="10.5" text-anchor="middle" fill="${dim}">${f.toFixed(2)}</text>`;
+    });
+    svg += `<text x="${LEFT + PLOT_W/2}" y="${yEnd + 31}" font-size="10.5" text-anchor="middle" fill="${dim}">relative layer depth ℓ/L</text></svg>`;
+
+    const legend = `<div class="legend">row min <span class="bar" style="background:linear-gradient(90deg,${stops.join(",")})"></span> row max</div>`;
+    container.innerHTML = svg + legend + `<div class="tip"></div>`;
+
+    const tip = container.querySelector(".tip");
+    container.querySelector("svg").addEventListener("mousemove", ev => {
+      const t = ev.target;
+      if (!t.classList || !t.classList.contains("cell")){ tip.style.display = "none"; return; }
+      const e = LAYER_DATA[+t.dataset.r], l = +t.dataset.l, L = e.S.length;
+      const rank = e.S.filter(v => v > e.S[l]).length + 1;
+      const body = `S = ${e.S[l].toFixed(4)}<br>rank ${rank} of ${L} layers`;
+      tip.innerHTML = `<b>${e.m} · ${DS_SHORT[e.d]}</b> · layer ${l} of ${L}<br>${body}`;
+      const box = container.getBoundingClientRect();
+      let x = ev.clientX - box.left + container.scrollLeft + 14, y = ev.clientY - box.top + 14;
+      tip.style.display = "block";
+      if (x + tip.offsetWidth > container.scrollWidth) x -= tip.offsetWidth + 28;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    container.querySelector("svg").addEventListener("mouseleave", () => tip.style.display = "none");
+  }
+
+  function renderAll(){
+    render(document.getElementById("chart-s"));
+  }
+  renderAll();
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  new MutationObserver(renderAll).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+})();
+</script>
 </body>
 </html>

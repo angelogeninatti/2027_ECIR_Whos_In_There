@@ -199,11 +199,14 @@ def preference_vector_decoding(store: UserActivationStore, layer_name: str,
                           i.e. whether they rate generously or harshly
       - rating_variance:  variance of those ratings, i.e. whether they use the
                           whole scale or stay close to a single value
-      - n_items:          how many test items the user has -- the negative
-                          control. It is an artifact of the sampling protocol
-                          and appears neither in the prompt nor in the ratings,
-                          so a near-zero R^2 here is what lets the other two be
-                          read as signal rather than as a setup artifact.
+      - n_items:          how many test items the user has (10 minus their
+                          unparseable answers) -- the control target. Its value
+                          appears neither in the prompt nor in the ratings, but
+                          it is the number of activations averaged into the
+                          preference vector and depends on how often the model
+                          fails on that user's prompts, so its R^2 is a
+                          conservative baseline for the other two (online
+                          appendix A.9).
 
     Neither of the first two targets appears in the prompt: the test items are
     held out of the profile the model is shown. R^2 is out-of-sample (5-fold

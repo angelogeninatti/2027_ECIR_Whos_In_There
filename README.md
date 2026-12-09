@@ -41,6 +41,19 @@ results.
   early layers"), writing `results/layer_position.csv`. It reads the `S^(l)`
   profile each run stored while it was executing, which covers every user the
   run processed.
+- `plot_layer_profiles.py` — draws the paper's layer-wise figure (Fig. 1: the
+  `S^(l)` profile of every experiment, by relative depth) from
+  `results/layer_position.csv` and `results/item_confound_control.csv`:
+  ```
+  python plot_layer_profiles.py --output fig_layer_profiles.pdf
+  ```
+- `summarize_appendix_details.py` — prints the numbers of online-appendix
+  sections A.7–A.10 (layer ranking by consistency, CLES and Δ; the
+  shared-input counts; the number-of-test-items control; the probed layer of
+  each model) from the CSVs in `results/`:
+  ```
+  python summarize_appendix_details.py --input-dir results
+  ```
 - `summarize_user_modeling_results.py` — reads those CSVs and reproduces
   every number the paper reports: all four blocks of Table 1, per model and
   per dataset, the layer-position and layer-concentration numbers, and the

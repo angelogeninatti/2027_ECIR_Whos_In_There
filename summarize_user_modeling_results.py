@@ -277,8 +277,8 @@ def summarize_decoding(decoding_rows):
           f"positive in {sum(1 for x in r2_avg if x > 0)}/{n}")
     print(f"  Rating variance: mean R^2 {mean(r2_var):.3f}, "
           f"positive in {sum(1 for x in r2_var if x > 0)}/{n}")
-    print(f"  Control target (number of test items, encoded by neither the prompt nor")
-    print(f"  the ratings): mean R^2 {mean(control_defined):.3f}, positive in "
+    print(f"  Control target (number of test items; a conservative baseline, see")
+    print(f"  appendix A.9): mean R^2 {mean(control_defined):.3f}, positive in "
           f"{sum(1 for x in control_defined if x > 0)}/{len(control_defined)} "
           f"experiments where it is defined")
 
