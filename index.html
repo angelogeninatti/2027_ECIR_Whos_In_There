@@ -471,12 +471,17 @@ Reply with JSON: {"predicted_rating": &lt;number&gt;, "explanation": "&lt;text&g
     <h2><span class="section-num">A.7</span> Layer-Wise Profiles</h2>
     <p class="section-intro">Where a user's activations are most consistent, and whether a comparison between users agrees.</p>
 
-    <p>The chart is the interactive version of Fig.&nbsp;1: one row per experiment, one cell per layer at relative depth &ell;/L, coloured by user consistency S<sup>(&ell;)</sup> rescaled within the row. Hover over a cell for its value and rank.</p>
+    <p>The chart is an interactive version of Fig.&nbsp;1. Each row is one experiment (one model on one dataset) and each cell is one layer. Cells are placed at the layer's relative depth &ell;/L, so that networks with different numbers of layers line up. The colour of a cell is the layer's user consistency S<sup>(&ell;)</sup>: how similar, on average, the activations of a single user are across the different items that user rates. Colours are rescaled separately in each row, from the row's least to its most consistent layer. The chart therefore shows <em>where</em> in each network consistency is highest, not how high it is compared with other rows. Hover over a cell to see its actual value and its rank among the layers of that model.</p>
 
     <div class="chart" id="chart-s"></div>
     <p class="figcap">Rows within each model: MovieLens, Goodreads, Clothing. Dashed lines: block boundaries. &dagger;: no significant layer in Table&nbsp;1. Source: <code>results/layer_position.csv</code>; paper figure: <code>plot_layer_profiles.py</code>.</p>
 
-    <p>S<sup>(&ell;)</sup> does not compare users with each other. The table also ranks layers by two per-layer measures that do (Sect.&nbsp;A.3): CLES, the probability that a same-user pair is more similar than a same-item pair, and &Delta;<sup>(&ell;)</sup>, the difference of means.</p>
+    <p>S<sup>(&ell;)</sup> is computed only from pairs of activations of the <em>same</em> user. It tells how close a user's activations are to each other, but not whether they are closer than the activations of <em>different</em> users. A layer could rank high simply because it makes all activations similar, whoever the user is. To check that this does not drive the result, the table below also ranks layers by two measures that compare same-user pairs against same-item pairs, i.e. pairs of activations from two different users who rated the same item (Sect.&nbsp;A.3):</p>
+    <ul class="plain">
+      <li><strong>CLES</strong>: the probability that a randomly drawn same-user pair is more similar than a randomly drawn same-item pair (0.5 means no difference);</li>
+      <li><strong>&Delta;<sup>(&ell;)</sup></strong>: the mean similarity of same-user pairs minus the mean similarity of same-item pairs.</li>
+    </ul>
+    <p>For each measure, we take the ten highest-ranked layers of each experiment and count in how many experiments most of them fall in the early, middle or late block of the network.</p>
 
     <table class="data">
       <thead><tr><th>Ten layers ranked by</th><th>early</th><th>middle</th><th>late</th><th>tie</th></tr></thead>
