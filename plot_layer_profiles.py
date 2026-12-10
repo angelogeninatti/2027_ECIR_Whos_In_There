@@ -100,7 +100,6 @@ def main():
         ax.text(x, -0.6, name, ha="center", va="bottom", fontsize=6.5, color=INK)
 
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xlabel("relative layer depth  $\\ell/L$", labelpad=1.5)
     ax.tick_params(axis="x", length=2, pad=1.5)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
@@ -112,7 +111,7 @@ def main():
     cb.ax.tick_params(length=1.5, pad=1)
 
     fig.subplots_adjust(left=0.155, right=0.875, top=0.88, bottom=0.21)
-    fig.savefig(args.output, dpi=600)
+    fig.savefig(args.output, dpi=600, bbox_inches="tight", pad_inches=0.01)
     print(f"wrote {args.output}")
 
 
